@@ -7,51 +7,17 @@ RED='\033[0;31m'
 CYAN='\033[0;36m'
 NC='\033[0m'
 
-clear
-echo -e "${CYAN}==============================================${NC}"
-echo -e "${CYAN}        UDP 端口跳跃/转发 初始化配置${NC}"
-echo -e "${CYAN}==============================================${NC}"
-
-# 1. 自动获取网卡
+# 1. 自动获取网卡（默认值）
 ETH=$(ip route show default | awk '/default/ {print $5}' | head -n 1)
 if [ -z "$ETH" ]; then
-    echo -e "${RED}未能自动检测到网卡。${NC}"
-    read -p "请手动输入你的网卡名 (如 eth0, ens3): " ETH
-    if [ -z "$ETH" ]; then
-        echo -e "${RED}网卡名不能为空，退出。${NC}"
-        exit 1
-    fi
+    ETH="eth0" # 实在没获取到就默认填 eth0 占位
 fi
 
-# 2. 交互式输入各项配置
-echo -e "\n请按提示输入配置 (直接按回车则使用中括号内的默认值)："
-
-# 端口跳跃范围
-read -p "1. 请输入端口跳跃范围 [默认: 48000:50000]: " input_range
-DPORT_RANGE=${input_range:-"48000:50000"}
-
-# 目标转发端口
-read -p "2. 请输入目标转发端口 [默认: 443]: " input_tport
-TPORT=${input_tport:-"443"}
-
-# UDP 测试端口
-read -p "3. 请输入 UDP 测试监听端口 [默认: 12345]: " input_test
-TEST_PORT=${input_test:-"12345"}
-
-# 是否处理 IPv6
-read -p "4. 是否需要同时处理 IPv6 规则? [y/N]: " input_ipv6
-if [[ "$input_ipv6" =~ ^[Yy]$ ]]; then
-    USE_IPV6="y"
-else
-    USE_IPV6="n"
-fi
-
-echo -e "\n${GREEN}配置完成！当前设定：${NC}"
-echo -e "  网卡: $ETH"
-echo -e "  跳跃范围: $DPORT_RANGE -> 目标端口: $TPORT"
-echo -e "  测试端口: $TEST_PORT"
-echo -e "  处理 IPv6: $USE_IPV6"
-echo ""
+# 2. 预设默认参数（将在这里显示，可进菜单修改）
+DPORT_RANGE="48000:50000"
+TPORT="443"
+TEST_PORT="12345"
+USE_IPV6="n"
 
 # 核心功能函数
 install_tools() {
@@ -133,21 +99,52 @@ udp_test() {
     fi
 }
 
-# 主菜单
+change_config() {
+    echo -e "\n${CYAN}--- 修改配置 ---${NC}"
+    echo "当前配置："
+    echo "  网卡: $ETH"
+    echo "  跳跃范围: $DPORT_RANGE"
+    echo "  目标端口: $TPORT"
+    echo "  测试端口: $TEST_PORT"
+    echo "  处理 IPv6: $USE_IPV6"
+    echo "------------------------"
+    
+    read -p "1. 请输入端口跳跃范围 (回车跳过): " input_range
+    [ ! -z "$input_range" ] && DPORT_RANGE=$input_range
+    
+    read -p "2. 请输入目标转发端口 (回车跳过): " input_tport
+    [ ! -z "$input_tport" ] && TPORT=$input_tport
+    
+    read -p "3. 请输入 UDP 测试端口 (回车跳过): " input_test
+    [ ! -z "$input_test" ] && TEST_PORT=$input_test
+    
+    read -p "4. 是否处理 IPv6? [y/N] (回车跳过): " input_ipv6
+    if [[ "$input_ipv6" =~ ^[Yy]$ ]]; then
+        USE_IPV6="y"
+    elif [[ "$input_ipv6" =~ ^[Nn]$ ]]; then
+        USE_IPV6="n"
+    fi
+    
+    echo -e "${GREEN}配置已更新！请选 3 应用规则。${NC}"
+}
+
+# 主菜单循环
 while true; do
     echo -e "\n=============================================="
     echo -e "  ${CYAN}UDP 端口跳跃/转发 管理脚本${NC}"
-    echo -e "  网卡: ${GREEN}$ETH${NC}  |  跳跃: ${GREEN}$DPORT_RANGE${NC} -> 目标: ${GREEN}$TPORT${NC}"
-    echo -e "  测试端口: ${GREEN}$TEST_PORT${NC}  |  IPv6: ${GREEN}$USE_IPV6${NC}"
+    echo -e "  当前网卡: ${GREEN}$ETH${NC}"
+    echo -e "  跳跃范围: ${GREEN}$DPORT_RANGE${NC} -> 目标端口: ${GREEN}$TPORT${NC}"
+    echo -e "  测试端口: ${GREEN}$TEST_PORT${NC}  |  处理 IPv6: ${GREEN}$USE_IPV6${NC}"
     echo -e "=============================================="
     echo "1. 安装持久化工具 (iptables-persistent)"
     echo "2. 清理可能存在的旧规则"
     echo "3. 添加/插入规则 (可选择插入到第 1 位)"
     echo "4. 查看当前规则"
     echo "5. UDP 监听测试"
+    echo "6. 修改配置 (端口/IPv6开关)"
     echo "0. 退出"
     echo -e "=============================================="
-    read -p "请输入选项 [0-5]: " choice
+    read -p "请输入选项 [0-6]: " choice
 
     case $choice in
         1) install_tools ;;
@@ -155,6 +152,7 @@ while true; do
         3) add_rules ;;
         4) view_rules ;;
         5) udp_test ;;
+        6) change_config ;;
         0) echo -e "${GREEN}退出。${NC}"; exit 0 ;;
         *) echo -e "${RED}无效选项。${NC}" ;;
     esac
