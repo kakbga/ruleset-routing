@@ -198,7 +198,7 @@ while true; do
         4) udp_test ;;
         5) change_config ;;
         6) install_tools ;;
-        0) echo -e "${GREEN}脚本已退出，可使用 'rm -rf /root/hysteria2.sh' 删除脚本。${NC}"; exit 0 ;;
+        0) echo -e "${GREEN}脚本已退出。${NC}"; exit 0 ;;
         *) echo -e "${RED}无效选项。${NC}" ;;
     esac
 done
