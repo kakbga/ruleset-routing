@@ -53,7 +53,7 @@ curl -fLsS https://raw.githubusercontent.com/kakbga/ruleset-routing/refs/heads/m
 ────Hysteria2官网脚本────
 7. 安装 Hysteria2
 8. 卸载 Hysteria2
-9. 编辑 Hysteria2 配置文件
+9. 编辑 配置文件
 10. 设置开机自启
 11. 重启 Hysteria2
 12. 查看运行状态
