@@ -7,153 +7,170 @@ RED='\033[0;31m'
 CYAN='\033[0;36m'
 NC='\033[0m'
 
-# 1. 自动获取网卡（默认值）
+# ==========================================
+# 📌 内部预设配置（用于添加规则时使用）
+# ==========================================
 ETH=$(ip route show default | awk '/default/ {print $5}' | head -n 1)
-if [ -z "$ETH" ]; then
-    ETH="eth0" # 实在没获取到就默认填 eth0 占位
-fi
+[ -z "$ETH" ] && ETH="eth0"
 
-# 2. 预设默认参数（将在这里显示，可进菜单修改）
-DPORT_RANGE="48000:50000"
-TPORT="443"
+TARGET_RANGE="48000:50000"
+TARGET_TPORT="443"
 TEST_PORT="12345"
-USE_IPV6="n"
 
-# 核心功能函数
+# 检查持久化工具是否存在的函数
+check_persistent_installed() {
+    if ! command -v netfilter-persistent &> /dev/null; then
+        echo -e "${RED}警告：未检测到 netfilter-persistent 工具！${NC}"
+        echo -e "${YELLOW}如果不安装，规则只会在内存中生效，重启后会丢失。${NC}"
+        read -p "是否现在安装？[Y/n]: " install_now
+        if [[ "$install_now" =~ ^[Yy]$ ]] || [ -z "$install_now" ]; then
+            install_tools
+        else
+            echo -e "${RED}已跳过安装，规则将不会持久化保存。${NC}"
+            return 1
+        fi
+    fi
+    return 0
+}
+
+# 功能函数
 install_tools() {
     echo -e "${YELLOW}即将安装 iptables-persistent...${NC}"
     read -p "是否继续？[Y/n]: " confirm
     if [[ "$confirm" =~ ^[Yy]$ ]] || [ -z "$confirm" ]; then
         apt update && apt install -y iptables-persistent
-        echo -e "${GREEN}安装完成。${NC}"
     else
-        echo -e "${RED}已取消。${NC}"
+        echo -e "${RED}已取消安装。${NC}"
     fi
 }
 
 clean_rules() {
-    echo -e "${YELLOW}即将清理旧规则（网卡 $ETH，端口 $DPORT_RANGE -> $TPORT）...${NC}"
-    read -p "是否继续？[Y/n]: " confirm
+    read -p "确认清理所有与 UDP 端口跳跃相关的 IPv4 规则？[Y/n]: " confirm
     if [[ "$confirm" =~ ^[Yy]$ ]] || [ -z "$confirm" ]; then
-        iptables -t nat -D PREROUTING -i $ETH -p udp --dport $DPORT_RANGE -j REDIRECT --to-ports $TPORT 2>/dev/null
-        if [ "$USE_IPV6" = "y" ]; then
-            ip6tables -t nat -D PREROUTING -i $ETH -p udp --dport $DPORT_RANGE -j REDIRECT --to-ports $TPORT 2>/dev/null
-        fi
-        netfilter-persistent save > /dev/null 2>&1
-        echo -e "${GREEN}旧规则清理完毕。${NC}"
+        iptables -t nat -D PREROUTING -i $ETH -p udp --dport $TARGET_RANGE -j REDIRECT --to-ports $TARGET_TPORT 2>/dev/null
+        check_persistent_installed && netfilter-persistent save > /dev/null 2>&1
+        echo -e "${GREEN}清理指令已执行。${NC}"
     else
-        echo -e "${RED}已取消。${NC}"
+        echo -e "${RED}已取消清理。${NC}"
     fi
 }
 
 add_rules() {
-    echo -e "${YELLOW}即将添加规则：${NC}"
-    echo "  网卡: $ETH"
-    echo "  端口范围: $DPORT_RANGE -> 目标端口: $TPORT"
-    if [ "$USE_IPV6" = "y" ]; then
-        echo "  同时处理 IPv6"
-    fi
+    echo -e "${YELLOW}即将添加规则：网卡 $ETH, 范围 $TARGET_RANGE -> 端口 $TARGET_TPORT${NC}"
     read -p "是否将规则插到第 1 位？[Y/n]: " insert_first
-    if [[ "$insert_first" =~ ^[Yy]$ ]] || [ -z "$insert_first" ]; then
-        CMD="-I PREROUTING 1"
-    else
-        CMD="-A PREROUTING"
-    fi
+    CMD="-I PREROUTING 1"
+    [[ "$insert_first" =~ ^[Nn]$ ]] && CMD="-A PREROUTING"
 
     read -p "确认添加并保存？[Y/n]: " confirm
     if [[ "$confirm" =~ ^[Yy]$ ]] || [ -z "$confirm" ]; then
-        # 先清理一次，避免重复
-        iptables -t nat -D PREROUTING -i $ETH -p udp --dport $DPORT_RANGE -j REDIRECT --to-ports $TPORT 2>/dev/null
-        if [ "$USE_IPV6" = "y" ]; then
-            ip6tables -t nat -D PREROUTING -i $ETH -p udp --dport $DPORT_RANGE -j REDIRECT --to-ports $TPORT 2>/dev/null
+        iptables -t nat -D PREROUTING -i $ETH -p udp --dport $TARGET_RANGE -j REDIRECT --to-ports $TARGET_TPORT 2>/dev/null
+        iptables -t nat $CMD -i $ETH -p udp --dport $TARGET_RANGE -j REDIRECT --to-ports $TARGET_TPORT
+        echo -e "${GREEN}规则已添加到内存！${NC}"
+        
+        if check_persistent_installed; then
+            netfilter-persistent save
+            echo -e "${GREEN}规则已持久化保存！${NC}"
         fi
-        # 添加规则
-        iptables -t nat $CMD -i $ETH -p udp --dport $DPORT_RANGE -j REDIRECT --to-ports $TPORT
-        if [ "$USE_IPV6" = "y" ]; then
-            ip6tables -t nat $CMD -i $ETH -p udp --dport $DPORT_RANGE -j REDIRECT --to-ports $TPORT
-        fi
-        netfilter-persistent save
-        echo -e "${GREEN}规则已添加并保存！${NC}"
     else
-        echo -e "${RED}已取消。${NC}"
+        echo -e "${RED}已取消添加。${NC}"
     fi
 }
 
 view_rules() {
-    echo -e "${YELLOW}====== IPv4 NAT 规则 ======${NC}"
+    echo -e "${YELLOW}====== 当前 IPv4 NAT 规则 ======${NC}"
     iptables -t nat -L PREROUTING -n -v --line-numbers
-    if [ "$USE_IPV6" = "y" ]; then
-        echo -e "${YELLOW}====== IPv6 NAT 规则 ======${NC}"
-        ip6tables -t nat -L PREROUTING -n -v --line-numbers
-    fi
 }
 
 udp_test() {
-    echo -e "${YELLOW}即将在 $TEST_PORT 端口启动 UDP 监听测试。${NC}"
-    read -p "是否开始监听？[Y/n]: " confirm
+    # 自动获取公网 IP
+    PUBLIC_IP=$(curl -s --max-time 2 https://ipinfo.io/ip || curl -s --max-time 2 https://ifconfig.me)
+    [ -z "$PUBLIC_IP" ] && PUBLIC_IP="你的服务器公网IP"
+
+    clear
+    echo -e "${CYAN}==============================================${NC}"
+    echo -e "${YELLOW}请在你的【本地电脑】上执行以下命令，进行 UDP 测试：${NC}"
+    echo -e ""
+    echo -e "${GREEN}# Mac 或 Linux 电脑：打开终端，运行：${NC}"
+    echo -e "nc -u $PUBLIC_IP 443"
+    echo -e ""
+    echo -e "${GREEN}# Windows 电脑：打开 PowerShell，运行以下脚本发送测试数据包：${NC}"
+    echo -e "\$udp = New-Object System.Net.Sockets.UdpClient"
+    echo -e "\$bytes = [Text.Encoding]::ASCII.GetBytes(\"hello\")"
+    echo -e "\$udp.Send(\$bytes, \$bytes.Length, \"$PUBLIC_IP\", 443)"
+    echo -e "\$udp.Close()"
+    echo -e "${CYAN}==============================================${NC}"
+    echo -e "${YELLOW}提示：本地电脑发送完数据后，此界面如果出现 \"hello\"，则说明转发成功！${NC}"
+    
+    read -p "是否在服务器端开始监听？[Y/n]: " confirm
     if [[ "$confirm" =~ ^[Yy]$ ]] || [ -z "$confirm" ]; then
-        echo -e "${GREEN}开始监听 $TEST_PORT ... (Ctrl+C 退出)${NC}"
-        nc -ul -p $TEST_PORT
+        echo -e "${GREEN}正在监听 $TARGET_TPORT 端口，按 Ctrl+C 退出...${NC}"
+        nc -ul -p $TARGET_TPORT
     else
-        echo -e "${RED}已取消。${NC}"
+        echo -e "${RED}已取消监听测试。${NC}"
     fi
 }
 
 change_config() {
-    echo -e "\n${CYAN}--- 修改配置 ---${NC}"
-    echo "当前配置："
-    echo "  网卡: $ETH"
-    echo "  跳跃范围: $DPORT_RANGE"
-    echo "  目标端口: $TPORT"
-    echo "  测试端口: $TEST_PORT"
-    echo "  处理 IPv6: $USE_IPV6"
-    echo "------------------------"
-    
-    read -p "1. 请输入端口跳跃范围 (回车跳过): " input_range
-    [ ! -z "$input_range" ] && DPORT_RANGE=$input_range
-    
-    read -p "2. 请输入目标转发端口 (回车跳过): " input_tport
-    [ ! -z "$input_tport" ] && TPORT=$input_tport
-    
-    read -p "3. 请输入 UDP 测试端口 (回车跳过): " input_test
+    echo -e "\n${CYAN}--- 修改预设配置 ---${NC}"
+    read -p "跳跃范围 (当前 $TARGET_RANGE): " input_range
+    [ ! -z "$input_range" ] && TARGET_RANGE=$input_range
+    read -p "目标端口 (当前 $TARGET_TPORT): " input_tport
+    [ ! -z "$input_tport" ] && TARGET_TPORT=$input_tport
+    read -p "测试端口 (当前 $TEST_PORT): " input_test
     [ ! -z "$input_test" ] && TEST_PORT=$input_test
+    echo -e "${GREEN}预设配置已更新！选 1 应用。${NC}"
+}
+
+# ==========================================
+# 🌟 核心：纯状态显示
+# ==========================================
+check_actual_status() {
+    local sys_rule=$(iptables -t nat -L PREROUTING -n -v 2>/dev/null | grep "udp dpts:" | grep "redir ports")
     
-    read -p "4. 是否处理 IPv6? [y/N] (回车跳过): " input_ipv6
-    if [[ "$input_ipv6" =~ ^[Yy]$ ]]; then
-        USE_IPV6="y"
-    elif [[ "$input_ipv6" =~ ^[Nn]$ ]]; then
-        USE_IPV6="n"
+    if [ -z "$sys_rule" ]; then
+        DISP_NIC="${RED}未配置${NC}"
+        DISP_RANGE="${RED}未配置${NC}"
+        DISP_TPORT="${RED}未配置${NC}"
+    else
+        local actual_nic=$(echo "$sys_rule" | awk '{print $6}')
+        local actual_range=$(echo "$sys_rule" | grep -o 'dpts:[0-9:]*' | cut -d':' -f2-)
+        local actual_tport=$(echo "$sys_rule" | grep -o 'ports [0-9]*' | awk '{print $2}')
+        
+        DISP_NIC="${GREEN}已配置 ($actual_nic)${NC}"
+        DISP_RANGE="${GREEN}已配置 ($actual_range)${NC}"
+        DISP_TPORT="${GREEN}已配置 ($actual_tport)${NC}"
     fi
-    
-    echo -e "${GREEN}配置已更新！请选 3 应用规则。${NC}"
 }
 
 # 主菜单循环
 while true; do
+    check_actual_status
+    
     echo -e "\n=============================================="
-    echo -e "  ${CYAN}UDP 端口跳跃/转发 管理脚本${NC}"
-    echo -e "  当前网卡: ${GREEN}$ETH${NC}"
-    echo -e "  跳跃范围: ${GREEN}$DPORT_RANGE${NC} -> 目标端口: ${GREEN}$TPORT${NC}"
-    echo -e "  测试端口: ${GREEN}$TEST_PORT${NC}  |  处理 IPv6: ${GREEN}$USE_IPV6${NC}"
+    echo -e "        ${CYAN}UDP端口跳跃/转发${NC}"
     echo -e "=============================================="
-    echo "1. 安装持久化工具 (iptables-persistent)"
-    echo "2. 清理可能存在的旧规则"
-    echo "3. 添加/插入规则 (可选择插入到第 1 位)"
-    echo "4. 查看当前规则"
-    echo "5. UDP 监听测试"
-    echo "6. 修改配置 (端口/IPv6开关)"
+    echo -e "  当前网卡： $DISP_NIC"
+    echo -e "  跳跃范围： $DISP_RANGE"
+    echo -e "  目标端口： $DISP_TPORT"
+    echo -e "=============================================="
+    echo "1. 应用预设配置"
+    echo "2. 清理所有规则"
+    echo "3. 查看当前规则"
+    echo "4. UDP 监听测试"
+    echo "5. 修改预设配置"
+    echo "6. 安装持久化工具"
     echo "0. 退出"
-    echo -e "=============================================="
+    echo -e "==============================================\n"
     read -p "请输入选项 [0-6]: " choice
 
     case $choice in
-        1) install_tools ;;
+        1) add_rules ;;
         2) clean_rules ;;
-        3) add_rules ;;
-        4) view_rules ;;
-        5) udp_test ;;
-        6) change_config ;;
-        0) echo -e "${GREEN}退出。${NC}"; exit 0 ;;
+        3) view_rules ;;
+        4) udp_test ;;
+        5) change_config ;;
+        6) install_tools ;;
+        0) echo -e "${GREEN}脚本已退出，可使用 'rm -rf /root/hysteria2.sh' 删除脚本${NC}"; exit 0 ;;
         *) echo -e "${RED}无效选项。${NC}" ;;
     esac
 done
