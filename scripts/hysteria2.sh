@@ -225,7 +225,7 @@ while true; do
     echo -e "────${GREEN}Hysteria2官网脚本${NC}────"
     echo "7. 安装 Hysteria2"
     echo "8. 卸载 Hysteria2"
-    echo "9. 编辑 Hysteria2 配置文件"
+    echo "9. 编辑 配置文件"
     echo "10. 设置开机自启"
     echo "11. 重启 Hysteria2"
     echo "12. 查看运行状态"
