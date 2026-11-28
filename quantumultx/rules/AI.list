@@ -91,6 +91,11 @@ DOMAIN-SUFFIX,muse.ai
 DOMAIN-WILDCARD,scontent-*.xx.fbcdn.net
 DOMAIN,graph.facebook.com
 DOMAIN,imagine.meta.com
+DOMAIN-SUFFIX,meta.com
+DOMAIN-SUFFIX,cdninstagram.com
+DOMAIN-SUFFIX,fbcdn.net
+DOMAIN-SUFFIX,facebook.com
+DOMAIN-SUFFIX,metaaivm.com
 
 # Microsoft
 # > Copilot
@@ -111,16 +116,7 @@ DOMAIN-SUFFIX,x.ai
 
 # Doubao
 # > Doubao Dola
-DOMAIN-SUFFIX,cici.com,extended-matching
-DOMAIN-SUFFIX,ciciai.com,extended-matching
-DOMAIN-SUFFIX,dola.com,extended-matching
-DOMAIN-SUFFIX,byteoversea.com,extended-matching
-
-# > muse.ai
-DOMAIN-SUFFIX,meta.com
-DOMAIN-SUFFIX,cdninstagram.com
-DOMAIN-SUFFIX,fbcdn.net
-DOMAIN-SUFFIX,facebook.com
-DOMAIN-SUFFIX,muse.ai
-DOMAIN-SUFFIX,meta.ai
-DOMAIN-SUFFIX,metaaivm.com
+DOMAIN-SUFFIX,cici.com
+DOMAIN-SUFFIX,ciciai.com
+DOMAIN-SUFFIX,dola.com
+DOMAIN-SUFFIX,byteoversea.com
