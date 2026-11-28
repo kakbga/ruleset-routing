@@ -46,7 +46,7 @@ curl -fLsS https://raw.githubusercontent.com/kakbga/ruleset-routing/refs/heads/m
 2. 清理所有规则
 3. 查看当前规则
 4. UDP 监听测试
-5. 修改预设配置
+5. 手动配置规则
 6. 安装持久化工具
 0. 退出
 ==============================================
