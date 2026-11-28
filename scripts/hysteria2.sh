@@ -8,14 +8,17 @@ CYAN='\033[0;36m'
 NC='\033[0m'
 
 # ==========================================
-# 📌 内部预设配置（用于添加规则时使用）
+# 📌 内部默认配置
 # ==========================================
 ETH=$(ip route show default | awk '/default/ {print $5}' | head -n 1)
 [ -z "$ETH" ] && ETH="eth0"
 
 TARGET_RANGE="48000:50000"
+START_PORT=$(echo $TARGET_RANGE | cut -d':' -f1)
+END_PORT=$(echo $TARGET_RANGE | cut -d':' -f2)
+
 TARGET_TPORT="443"
-TEST_PORT="12345"
+TEST_PORT="443"
 
 # 检查持久化工具是否存在的函数
 check_persistent_installed() {
@@ -47,8 +50,9 @@ install_tools() {
 clean_rules() {
     read -p "确认清理所有与 UDP 端口跳跃相关的 IPv4 规则？[Y/n]: " confirm
     if [[ "$confirm" =~ ^[Yy]$ ]] || [ -z "$confirm" ]; then
-        # 同时清理预设值和系统里可能存在的实际规则
-        iptables -t nat -D PREROUTING -i $ETH -p udp --dport $TARGET_RANGE -j REDIRECT --to-ports $TARGET_TPORT 2>/dev/null
+        iptables -t nat -L PREROUTING -n --line-numbers | grep "redir ports" | awk '{print $1}' | sort -rn | while read line; do
+            iptables -t nat -D PREROUTING $line
+        done
         check_persistent_installed && netfilter-persistent save > /dev/null 2>&1
         echo -e "${GREEN}清理指令已执行。${NC}"
     else
@@ -91,58 +95,72 @@ udp_test() {
     echo -e "${YELLOW}请在你的【本地电脑】上执行以下命令，进行 UDP 测试：${NC}"
     echo -e ""
     echo -e "${GREEN}# Mac 或 Linux 电脑：打开终端，运行：${NC}"
-    echo -e "nc -u $PUBLIC_IP $TEST_PORT"
+    echo -e "nc -u $PUBLIC_IP $TARGET_TPORT"
     echo -e ""
     echo -e "${GREEN}# Windows 电脑：打开 PowerShell，运行以下脚本发送测试数据包：${NC}"
     echo -e "\$udp = New-Object System.Net.Sockets.UdpClient"
     echo -e "\$bytes = [Text.Encoding]::ASCII.GetBytes(\"hello\")"
-    echo -e "\$udp.Send(\$bytes, \$bytes.Length, \"$PUBLIC_IP\", $TEST_PORT)"
+    echo -e "\$udp.Send(\$bytes, \$bytes.Length, \"$PUBLIC_IP\", $TARGET_TPORT)"
     echo -e "\$udp.Close()"
     echo -e "${CYAN}==============================================${NC}"
     echo -e "${YELLOW}提示：本地电脑发送完数据后，此界面如果出现 \"hello\"，则说明转发成功！${NC}"
     
     read -p "是否在服务器端开始监听？[Y/n]: " confirm
     if [[ "$confirm" =~ ^[Yy]$ ]] || [ -z "$confirm" ]; then
-        echo -e "${GREEN}正在监听 $TEST_PORT 端口，按 Ctrl+C 退出...${NC}"
-        nc -ul -p $TEST_PORT
+        echo -e "${GREEN}正在监听 $TARGET_TPORT 端口，按 Ctrl+C 退出...${NC}"
+        nc -ul -p $TARGET_TPORT
     else
         echo -e "${RED}已取消监听测试。${NC}"
     fi
 }
 
+# 手动配置向导
 change_config() {
-    echo -e "\n${CYAN}--- 修改预设配置 ---${NC}"
+    echo -e "\n${CYAN}--- 手动安装配置 ---${NC}"
     
-    read -p "跳跃范围 (当前 $TARGET_RANGE): " input_range
-    # 去除输入内容的空格
-    input_range=$(echo "$input_range" | tr -d ' ')
-    [ ! -z "$input_range" ] && TARGET_RANGE=$input_range
+    read -p "1. 网卡名 (默认 $ETH): " input_eth
+    if [ -n "$input_eth" ]; then ETH=$input_eth; else echo -e "   -> 保持默认: $ETH"; fi
     
-    read -p "目标端口 (当前 $TARGET_TPORT): " input_tport
-    input_tport=$(echo "$input_tport" | tr -d ' ')
-    [ ! -z "$input_tport" ] && TARGET_TPORT=$input_tport
+    read -p "2. 跳跃起始端口 (默认 $START_PORT): " input_start
+    if [ -n "$input_start" ]; then START_PORT=$input_start; else echo -e "   -> 保持默认: $START_PORT"; fi
     
-    read -p "测试端口 (当前 $TEST_PORT): " input_test
-    input_test=$(echo "$input_test" | tr -d ' ')
-    [ ! -z "$input_test" ] && TEST_PORT=$input_test
+    read -p "3. 跳跃结束端口 (默认 $END_PORT): " input_end
+    if [ -n "$input_end" ]; then END_PORT=$input_end; else echo -e "   -> 保持默认: $END_PORT"; fi
     
-    echo -e "${GREEN}预设配置已更新！选 1 应用。${NC}"
+    TARGET_RANGE="${START_PORT}:${END_PORT}"
+    
+    read -p "4. 目标端口 (默认 $TARGET_TPORT): " input_tport
+    if [ -n "$input_tport" ]; then TARGET_TPORT=$input_tport; else echo -e "   -> 保持默认: $TARGET_TPORT"; fi
+    
+    read -p "5. 测试端口 (默认 $TEST_PORT): " input_test
+    if [ -n "$input_test" ]; then TEST_PORT=$input_test; else echo -e "   -> 保持默认: $TEST_PORT"; fi
+    
+    echo ""
+    add_rules
 }
 
 # ==========================================
-# 🌟 核心：纯状态显示
+# 🌟 核心：纯状态显示 (使用 iptables-save 完美提取)
 # ==========================================
 check_actual_status() {
-    local sys_rule=$(iptables -t nat -L PREROUTING -n -v 2>/dev/null | grep "udp dpts:" | grep "redir ports")
+    # 从 iptables-save 提取真实的网卡名
+    local actual_nic=$(iptables-save -t nat 2>/dev/null | grep "PREROUTING" | grep "REDIRECT" | grep -oE '\-i [^ ]+' | awk '{print $2}' | head -n 1)
+    [ -z "$actual_nic" ] && actual_nic="全部网卡 (默认: $ETH)"
+
+    # 抓取带 "redir ports" 的行
+    local sys_rule=$(iptables -t nat -L PREROUTING -n 2>/dev/null | grep "redir ports")
     
     if [ -z "$sys_rule" ]; then
         DISP_NIC="${RED}未配置${NC}"
         DISP_RANGE="${RED}未配置${NC}"
         DISP_TPORT="${RED}未配置${NC}"
     else
-        local actual_nic=$(echo "$sys_rule" | awk '{print $6}')
         local actual_range=$(echo "$sys_rule" | grep -o 'dpts:[0-9:]*' | cut -d':' -f2-)
         local actual_tport=$(echo "$sys_rule" | grep -o 'ports [0-9]*' | awk '{print $2}')
+        
+        # 如果抓出来有多个，只显示第一个
+        actual_range=$(echo $actual_range | awk '{print $1}')
+        actual_tport=$(echo $actual_tport | awk '{print $1}')
         
         DISP_NIC="${GREEN}已配置 ($actual_nic)${NC}"
         DISP_RANGE="${GREEN}已配置 ($actual_range)${NC}"
@@ -161,13 +179,13 @@ while true; do
     echo -e "  跳跃范围： $DISP_RANGE"
     echo -e "  目标端口： $DISP_TPORT"
     echo -e "----------------------------------------------"
-    echo -e "  (待应用预设: $ETH | $TARGET_RANGE -> $TARGET_TPORT)"
+    echo -e "  当前待配置参数: $ETH | $TARGET_RANGE -> $TARGET_TPORT"
     echo -e "=============================================="
-    echo "1. 应用预设配置"
+    echo "1. 应用默认配置"
     echo "2. 清理所有规则"
     echo "3. 查看当前规则"
     echo "4. UDP 监听测试"
-    echo "5. 修改预设配置"
+    echo "5. 手动配置规则"
     echo "6. 安装持久化工具"
     echo "0. 退出"
     echo -e "==============================================\n"
