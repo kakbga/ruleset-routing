@@ -47,6 +47,7 @@ install_tools() {
 clean_rules() {
     read -p "确认清理所有与 UDP 端口跳跃相关的 IPv4 规则？[Y/n]: " confirm
     if [[ "$confirm" =~ ^[Yy]$ ]] || [ -z "$confirm" ]; then
+        # 同时清理预设值和系统里可能存在的实际规则
         iptables -t nat -D PREROUTING -i $ETH -p udp --dport $TARGET_RANGE -j REDIRECT --to-ports $TARGET_TPORT 2>/dev/null
         check_persistent_installed && netfilter-persistent save > /dev/null 2>&1
         echo -e "${GREEN}清理指令已执行。${NC}"
@@ -82,7 +83,6 @@ view_rules() {
 }
 
 udp_test() {
-    # 自动获取公网 IP
     PUBLIC_IP=$(curl -s --max-time 2 https://ipinfo.io/ip || curl -s --max-time 2 https://ifconfig.me)
     [ -z "$PUBLIC_IP" ] && PUBLIC_IP="你的服务器公网IP"
 
@@ -91,20 +91,20 @@ udp_test() {
     echo -e "${YELLOW}请在你的【本地电脑】上执行以下命令，进行 UDP 测试：${NC}"
     echo -e ""
     echo -e "${GREEN}# Mac 或 Linux 电脑：打开终端，运行：${NC}"
-    echo -e "nc -u $PUBLIC_IP 443"
+    echo -e "nc -u $PUBLIC_IP $TEST_PORT"
     echo -e ""
     echo -e "${GREEN}# Windows 电脑：打开 PowerShell，运行以下脚本发送测试数据包：${NC}"
     echo -e "\$udp = New-Object System.Net.Sockets.UdpClient"
     echo -e "\$bytes = [Text.Encoding]::ASCII.GetBytes(\"hello\")"
-    echo -e "\$udp.Send(\$bytes, \$bytes.Length, \"$PUBLIC_IP\", 443)"
+    echo -e "\$udp.Send(\$bytes, \$bytes.Length, \"$PUBLIC_IP\", $TEST_PORT)"
     echo -e "\$udp.Close()"
     echo -e "${CYAN}==============================================${NC}"
     echo -e "${YELLOW}提示：本地电脑发送完数据后，此界面如果出现 \"hello\"，则说明转发成功！${NC}"
     
     read -p "是否在服务器端开始监听？[Y/n]: " confirm
     if [[ "$confirm" =~ ^[Yy]$ ]] || [ -z "$confirm" ]; then
-        echo -e "${GREEN}正在监听 $TARGET_TPORT 端口，按 Ctrl+C 退出...${NC}"
-        nc -ul -p $TARGET_TPORT
+        echo -e "${GREEN}正在监听 $TEST_PORT 端口，按 Ctrl+C 退出...${NC}"
+        nc -ul -p $TEST_PORT
     else
         echo -e "${RED}已取消监听测试。${NC}"
     fi
@@ -112,12 +112,20 @@ udp_test() {
 
 change_config() {
     echo -e "\n${CYAN}--- 修改预设配置 ---${NC}"
+    
     read -p "跳跃范围 (当前 $TARGET_RANGE): " input_range
+    # 去除输入内容的空格
+    input_range=$(echo "$input_range" | tr -d ' ')
     [ ! -z "$input_range" ] && TARGET_RANGE=$input_range
+    
     read -p "目标端口 (当前 $TARGET_TPORT): " input_tport
+    input_tport=$(echo "$input_tport" | tr -d ' ')
     [ ! -z "$input_tport" ] && TARGET_TPORT=$input_tport
+    
     read -p "测试端口 (当前 $TEST_PORT): " input_test
+    input_test=$(echo "$input_test" | tr -d ' ')
     [ ! -z "$input_test" ] && TEST_PORT=$input_test
+    
     echo -e "${GREEN}预设配置已更新！选 1 应用。${NC}"
 }
 
@@ -152,6 +160,8 @@ while true; do
     echo -e "  当前网卡： $DISP_NIC"
     echo -e "  跳跃范围： $DISP_RANGE"
     echo -e "  目标端口： $DISP_TPORT"
+    echo -e "----------------------------------------------"
+    echo -e "  (待应用预设: $ETH | $TARGET_RANGE -> $TARGET_TPORT)"
     echo -e "=============================================="
     echo "1. 应用预设配置"
     echo "2. 清理所有规则"
