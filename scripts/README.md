@@ -19,7 +19,7 @@
 在 SSH 终端中，复制并运行以下命令：
 
 ```bash
-bash <(curl -fLsS [https://raw.githubusercontent.com/kakbga/ruleset-routing/refs/heads/main/scripts/hysteria2.sh](https://raw.githubusercontent.com/kakbga/ruleset-routing/refs/heads/main/scripts/hysteria2.sh))
+bash <(curl -fLsS https://raw.githubusercontent.com/kakbga/ruleset-routing/refs/heads/main/scripts/hysteria2.sh)
 ```
 
 ## 🛡️ 安全运行模式（推荐）
@@ -27,7 +27,7 @@ bash <(curl -fLsS [https://raw.githubusercontent.com/kakbga/ruleset-routing/refs
 先下载脚本并审查内容后再执行：
 
 ```bash
-curl -fLsS [https://raw.githubusercontent.com/kakbga/ruleset-routing/refs/heads/main/scripts/hysteria2.sh](https://raw.githubusercontent.com/kakbga/ruleset-routing/refs/heads/main/scripts/hysteria2.sh) -o hysteria2.sh && chmod +x hysteria2.sh && bash hysteria2.sh
+curl -fLsS https://raw.githubusercontent.com/kakbga/ruleset-routing/refs/heads/main/scripts/hysteria2.sh -o hysteria2.sh && chmod +x hysteria2.sh && bash hysteria2.sh
 ```
 
 ## 📖 脚本功能说明
