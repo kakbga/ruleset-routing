@@ -1,122 +1,90 @@
-# Apple Intelligence
-DOMAIN-SUFFIX,smoot.apple.com
-DOMAIN,apple-relay.apple.com
-DOMAIN,apple-relay.cloudflare.com
-DOMAIN,apple-relay.fastly-edge.com
-DOMAIN-SUFFIX,gateway.icloud.com
-DOMAIN,cp4.cloudflare.com
-DOMAIN,guzzoni.apple.com
-DOMAIN,gspe1-ssl.ls.apple.com
-DOMAIN-SUFFIX,apps.mzstatic.com
+# OpenAI / ChatGPT
+host-suffix,chat.com
+host-suffix,chatgpt.com
+host-suffix,livekit.cloud
+host-suffix,oaistatic.com
+host-suffix,oaiusercontent.com
+host-suffix,openai.com
+host-suffix,sora.com
+host,api.statsig.com
+host,api-iam.intercom.io
+host,o33249.ingest.sentry.io
+host,openaiapi-site.azureedge.net
+host-keyword,openaiapi
+host-keyword,openaicom
 
-# Anthropic
-# > Claude
-DOMAIN-SUFFIX,anthropic.com
-DOMAIN-SUFFIX,claude.ai
-DOMAIN-SUFFIX,claude.com
-DOMAIN-SUFFIX,clau.de
-DOMAIN-SUFFIX,claudemcpclient.com
-DOMAIN-SUFFIX,claudemcpcontent.com
-DOMAIN-SUFFIX,claudeusercontent.com
-DOMAIN,anthropic.auth0.com
-DOMAIN,anthropic.com.cdn.cloudflare.net
-DOMAIN,anthropic-com.ghost.io
-DOMAIN,servd-anthropic-website.b-cdn.net
+# Anthropic / Claude
+host-suffix,anthropic.com
+host-suffix,claude.ai
+host-suffix,claude.com
+host-suffix,claude.site
+host-suffix,clau.de
+host-suffix,claudemcpclient.com
+host-suffix,claudemcpcontent.com
+host-suffix,claudeusercontent.com
+host,anthropic.auth0.com
+host,anthropic.com.cdn.cloudflare.net
+host,anthropic-com.ghost.io
+host,servd-anthropic-website.b-cdn.net
 
-# OpenAI
-# > ChatGPT
-DOMAIN-SUFFIX,chat.com
-DOMAIN-SUFFIX,chatgpt.com
-DOMAIN-SUFFIX,livekit.cloud
-DOMAIN-SUFFIX,oaistatic.com
-DOMAIN-SUFFIX,oaiusercontent.com
-DOMAIN-SUFFIX,openai.com
-DOMAIN-SUFFIX,sora.com
-DOMAIN,api.statsig.com
-DOMAIN,api-iam.intercom.io
-DOMAIN,o33249.ingest.sentry.io
-DOMAIN,openaiapi-site.azureedge.net
-DOMAIN-KEYWORD,openaiapi
-DOMAIN-KEYWORD,openaicom
-# OpenRouter
-DOMAIN-SUFFIX,openrouter.ai
+# Google AI / Gemini
+host-suffix,generativeai.google
+host-suffix,makersuite.google.com
+host-suffix,deepmind.com
+host-suffix,deepmind.google
+host-suffix,proactivebackend-pa.googleapis.com
+host-suffix,geller-pa.googleapis.com
+host-suffix,generativelanguage.googleapis.com
+host,aistudio.google.com
+host,alkalicore-pa.clients6.google.com
+host,alkalimakersuite-pa.clients6.google.com
+host,antigravity.google
+host,antigravity-unleash.goog
+host,ai.google.dev
+host,bard.google.com
+host,gemini.google.com
+host-keyword,notebooklm.google
+host-keyword,labs.google
 
-# Cloudflare
-# > AI Gateway
-DOMAIN,gateway.ai.cloudflare.com
+# AI 编程 / 代码助手
+host-suffix,cursor-cdn.com
+host-suffix,cursor.com
+host-suffix,cursor.sh
+host-suffix,cursorapi.com
+host-suffix,zed.dev
+host-suffix,githubcopilot.com
+host-suffix,codeium.com
+host-suffix,windsurf.com
+host,copilot-proxy.githubusercontent.com
+host,copilot.microsoft.com
+host,sydney.bing.com
 
-# Cursor
-DOMAIN-SUFFIX,cursor-cdn.com
-DOMAIN-SUFFIX,cursor.com
-DOMAIN-SUFFIX,cursor.sh
-DOMAIN-SUFFIX,cursorapi.com
+# 推理网关 / 开源与模型托管 / 搜索与多模态
+host-suffix,openrouter.ai
+host-suffix,perplexity.ai
+host-suffix,pplx.ai
+host-suffix,grok.com
+host-suffix,x.ai
+host-suffix,groq.com
+host-suffix,grazie.ai
+host-suffix,moonshot.ai
+host-suffix,mistral.ai
+host-suffix,cohere.com
+host-suffix,together.xyz
+host-suffix,fireworks.ai
+host-suffix,replicate.com
+host-suffix,huggingface.co
+host-suffix,hf.co
+host-suffix,midjourney.com
+host-suffix,runwayml.com
+host-suffix,suno.com
+host-suffix,poe.com
+host-suffix,byteoversea.com
+host,gateway.ai.cloudflare.com
+host,pplx-res.cloudinary.com
 
-# Zed
-DOMAIN-SUFFIX,zed.dev
-
-# Google
-# > AI Studio
-DOMAIN-SUFFIX,generativeai.google
-DOMAIN-SUFFIX,makersuite.google.com
-DOMAIN,aistudio.google.com
-DOMAIN,alkalicore-pa.clients6.google.com
-DOMAIN,alkalimakersuite-pa.clients6.google.com
-# > Antigravity
-DOMAIN,antigravity.google
-DOMAIN,antigravity-unleash.goog
-# > DeepMind
-DOMAIN-SUFFIX,deepmind.com
-DOMAIN-SUFFIX,deepmind.google
-# > Gemini
-DOMAIN-SUFFIX,proactivebackend-pa.googleapis.com
-DOMAIN-SUFFIX,geller-pa.googleapis.com
-DOMAIN-SUFFIX,generativelanguage.googleapis.com
-DOMAIN,ai.google.dev
-DOMAIN,bard.google.com
-DOMAIN,gemini.google.com
-# > NotebookLM
-DOMAIN-KEYWORD,notebooklm.google
-# > Search Labs
-DOMAIN-KEYWORD,labs.google
-
-# Groq
-DOMAIN-SUFFIX,groq.com
-
-# JetBrains AI
-DOMAIN-SUFFIX,grazie.ai
-
-# Meta
-DOMAIN-SUFFIX,meta.ai
-DOMAIN-SUFFIX,muse.ai
-DOMAIN-WILDCARD,scontent-*.xx.fbcdn.net
-DOMAIN,graph.facebook.com
-DOMAIN,imagine.meta.com
-DOMAIN-SUFFIX,meta.com
-DOMAIN-SUFFIX,cdninstagram.com
-DOMAIN-SUFFIX,fbcdn.net
-DOMAIN-SUFFIX,facebook.com
-DOMAIN-SUFFIX,metaaivm.com
-
-# Microsoft
-# > Copilot
-DOMAIN,copilot.microsoft.com
-DOMAIN,sydney.bing.com
-DOMAIN,www.bing.com
-# > GitHub Copilot
-DOMAIN-SUFFIX,githubcopilot.com
-
-# Perplexity
-DOMAIN-SUFFIX,perplexity.ai
-DOMAIN-SUFFIX,pplx.ai
-DOMAIN,pplx-res.cloudinary.com
-
-# xAI
-DOMAIN-SUFFIX,grok.com
-DOMAIN-SUFFIX,x.ai
-
-# Doubao
-# > Doubao Dola
-DOMAIN-SUFFIX,cici.com
-DOMAIN-SUFFIX,ciciai.com
-DOMAIN-SUFFIX,dola.com
-DOMAIN-SUFFIX,byteoversea.com
+# Meta AI 相关
+host-suffix,meta.ai
+host-suffix,muse.ai
+host-suffix,metaaivm.com
+host,imagine.meta.com
