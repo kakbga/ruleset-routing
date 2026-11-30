@@ -1,88 +1,50 @@
-# QuantumultX 广告拦截 制作 by Q 2026/11/12 更新
-# desc = 本列表针对国内App抖音、番茄小说、红果、小红书、高德等的广告、埋点、统计域名
-# 规则条数: 82
-# system = iOS,iPadOS
-
+# 红果 / 番茄 / 小说与短剧广告及日志
 host-suffix,hongguoapp.com
 host-suffix,hongguosdk.com
-host-suffix,pangolin-sdk-toutiao.com
-host-suffix,pglstatp-toutiao.com
-host-keyword,ad-union-sdk
-host-keyword,be-pack
 host-keyword,hongguo.ad
+host-suffix,fqnovel.com
+host-suffix,qznovelvod.com
+
+# 穿山甲 (Pangle / Toutiao) 与字节广告/埋点
+host-suffix,pangolin-sdk-toutiao.com
+host-suffix,pangolin-sdk-toutiao1.com
+host-suffix,pangolin-sdk-toutiao2.com
+host-suffix,pangolin-sdk-toutiao3.com
+host-suffix,pangolin-sdk-toutiao4.com
+host-suffix,pangolin-sdk-toutiao5.com
+host-suffix,pglstatp-toutiao.com
 host-suffix,ad.pangle.cn
 host-suffix,ad.pangolin.cn
+host-suffix,pangle.io
+host-suffix,pangolin.io
+host-suffix,ad.toutiao.com
 host-suffix,zijieapi.com
+host-suffix,activity-ag.awemeughun.com
+host-suffix,dig.bdurl.net
+host-suffix,p3-ad-sign.byteimg.com
+host-suffix,p6-ad-sign.byteimg.com
+host-suffix,p9-ad-sign.byteimg.com
+host-suffix,sf3-ttcdn-tos.pstatp.com
+host-suffix,praisewindow.ugsdk.cn
+host-suffix,mon.snssdk.com
+host-suffix,i.snssdk.com
+host-keyword,ad-union-sdk
+host-keyword,be-pack
 host-keyword,tnc.snssdk
-#新添项目: https://github.com/abclq/home-dns-adblock 
-host-suffix, activity-ag.awemeughun.com
-host-suffix, ad.toutiao.com
-host-suffix, ads-vp5.xhscdn.com
-host-suffix, ads3-normal-hl.zijieapi.com
-host-suffix, ads3-normal-lf.zijieapi.com
-host-suffix, ads3-normal-lq.zijieapi.com
-host-suffix, ads5-normal-hl.zijieapi.com
-host-suffix, ads5-normal-lf.zijieapi.com
-host-suffix, ads5-normal-lq.zijieapi.com
-host-suffix, aeventlog.beacon.qq.com
-host-suffix, apd-pcdnwxlogin.teg.tencent-cloud.net
-host-suffix, api-access.pangolin-sdk-toutiao.com
-host-suffix, api-access.pangolin-sdk-toutiao1.com
-host-suffix, api.iegadp.qq.com
-host-suffix, apm-native.xiaohongshu.com
-host-suffix, cnlogs.umeng.com
-host-suffix, comfylink.com
-host-suffix, dig.bdurl.net
-host-suffix, errnewlog.umeng.com
-host-suffix, jomoxc.com
-host-suffix, l2-toutiao-quic-ipv6-ml.gslb.ksyuncdn.com
-host-suffix, lng.xiaohongshu.com
-host-suffix, log-api.pangolin-sdk-toutiao.com
-host-suffix, log3-applog-lf.fqnovel.com
-host-suffix, log5-applog-hl.fqnovel.com
-host-suffix, log5-applog-lf.fqnovel.com
-host-suffix, minigame3-normal-hl.zijieapi.com
-host-suffix, minigame3-normal-lf.zijieapi.com
-host-suffix, minigame3-normal-lq.zijieapi.com
-host-suffix, minigame5-normal-hl.zijieapi.com
-host-suffix, minigame5-normal-lf.zijieapi.com
-host-suffix, minigame5-normal-lq.zijieapi.com
-host-suffix, mon11-misc-hl.fqnovel.com
-host-suffix, mon11-misc-lf.fqnovel.com
-host-suffix, mon3-misc-lf.fqnovel.com
-host-suffix, msync-im1-vip6-std.easemob.com
-host-suffix, ndcpp.com
-host-suffix, ossnt-errlog.umeng.com
-host-suffix, p3-ad-sign.byteimg.com
-host-suffix, p6-ad-sign.byteimg.com
-host-suffix, p9-ad-sign.byteimg.com
-host-suffix, pangle.io
-host-suffix, praisewindow.ugsdk.cn
-host-suffix, qrstuvwxyzab.com
-host-suffix, rtlog3-applog-hl.fqnovel.com
-host-suffix, rtlog3-applog-lf.fqnovel.com
-host-suffix, rtlog5-applog-hl.fqnovel.com
-host-suffix, rtlog5-applog-lf.fqnovel.com
-host-suffix, sf3-ttcdn-tos.pstatp.com
-host-suffix, spider-tracker.xiaohongshu.com
-host-suffix, tnc0-aliec2.zijieapi.com
-host-suffix, tnc0-alisc1.zijieapi.com
-host-suffix, tnc3-aliec2.zijieapi.com
-host-suffix, tnc3-alisc1.zijieapi.com
-host-suffix, tracker.xiaomixiaoai.com
-host-suffix, ulogs.umeng.com
-host-suffix, v11-reading-ad.qznovelvod.com
-host-suffix, v13-reading-ad.qznovelvod.com
-host-suffix, v26-reading-ad.qznovelvod.com
-host-suffix, v5-bd-daily-reading-ad.qznovelvod.com
-host-suffix, v5-reading-ad.qznovelvod.com
-host-suffix, v5-se-sjy-daily-reading-ad.qznovelvod.com
-host-suffix, v6-reading-ad.qznovelvod.com
-host-suffix, v9-reading-ad.qznovelvod.com
-host-suffix, v96-reading-ad.qznovelvod.com
-host-suffix, webcast5-open-hl.douyin.com
-host-suffix, webcast5-open-hl.douyin.com.c.dsa.cdnbuild.net
-host-suffix, wmzfylgdsz.com
-host-suffix, wuchuyun.com
-host-suffix, xinqiucc.com
-host-suffix, ydycdn.com
+
+# 友盟统计与常见广告/落地页域名
+host-suffix,cnlogs.umeng.com
+host-suffix,errnewlog.umeng.com
+host-suffix,ossnt-errlog.umeng.com
+host-suffix,ulogs.umeng.com
+host-suffix,comfylink.com
+host-suffix,jomoxc.com
+host-suffix,ndcpp.com
+host-suffix,qrstuvwxyzab.com
+host-suffix,wmzfylgdsz.com
+host-suffix,wuchuyun.com
+host-suffix,xinqiucc.com
+host-suffix,ydycdn.com
+host,l2-toutiao-quic-ipv6-ml.gslb.ksyuncdn.com
+host,webcast5-open-hl.douyin.com
+host,webcast5-open-hl.douyin.com.c.dsa.cdnbuild.net
