@@ -1,0 +1,38 @@
+payload:
+  # Adobe 核心、验证与遥测拦截
+  - DOMAIN-SUFFIX,adobe.com
+  - DOMAIN-SUFFIX,adobe.io
+  - DOMAIN-SUFFIX,adobe.net
+  - DOMAIN-SUFFIX,adobe.de
+  - DOMAIN-SUFFIX,adobe.fr
+  - DOMAIN-SUFFIX,adobelogin.com
+  - DOMAIN-SUFFIX,adobegenuine.com
+  - DOMAIN-SUFFIX,adobeccstatic.com
+  - DOMAIN-SUFFIX,adobecontent.io
+  - DOMAIN-SUFFIX,adobe-dns.com
+  - DOMAIN-SUFFIX,adobesc.com
+  - DOMAIN-SUFFIX,adobess.com
+  - DOMAIN-SUFFIX,adobeevent.com
+  - DOMAIN-SUFFIX,adobetag.com
+  - DOMAIN-SUFFIX,adobeexchange.com
+  - DOMAIN-SUFFIX,adobecqms.net
+  - DOMAIN-SUFFIX,adobedtm.com
+  - DOMAIN-SUFFIX,adobestats.io
+  - DOMAIN-SUFFIX,omtrdc.net
+  - DOMAIN-SUFFIX,demdex.net
+  - DOMAIN-SUFFIX,typekit.com
+  - DOMAIN-SUFFIX,typekit.net
+  - DOMAIN-SUFFIX,behance.net
+
+  # Corel 拦截
+  - DOMAIN-SUFFIX,corel.com
+
+  # Apple 系统更新拦截
+  - DOMAIN-SUFFIX,swdist.apple.com
+  - DOMAIN-SUFFIX,swscan.apple.com
+  - DOMAIN-SUFFIX,swcdn.apple.com
+  - DOMAIN-SUFFIX,gdmf.apple.com
+  - DOMAIN-SUFFIX,xp.apple.com
+  - DOMAIN-SUFFIX,mesu.apple.com
+  - DOMAIN-SUFFIX,updates.cdn-apple.com
+  
