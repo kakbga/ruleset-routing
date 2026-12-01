@@ -92,6 +92,7 @@ function main(config) {
     }
   }
   config.rules = [
+    'GEOSITE,ADOBE-BLOCK,REJECT',
     'GEOIP,private,DIRECT,no-resolve',
     'RULE-SET,applications,DIRECT',
     'GEOSITE,private,DIRECT',
