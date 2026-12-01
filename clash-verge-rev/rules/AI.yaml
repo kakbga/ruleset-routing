@@ -115,5 +115,4 @@ payload:
   - DOMAIN,login.live.com
   - DOMAIN,appleid.apple.com
   - DOMAIN,idmsa.apple.com
-  - DOMAIN-SUFFIX,github.com
   
