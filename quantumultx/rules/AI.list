@@ -1,97 +1,117 @@
 # OpenAI / ChatGPT
-host-suffix,chat.com
-host-suffix,chatgpt.com
-host-suffix,livekit.cloud
-host-suffix,oaistatic.com
-host-suffix,oaiusercontent.com
-host-suffix,openai.com
-host-suffix,sora.com
-host,api.statsig.com
-host,api-iam.intercom.io
-host,o33249.ingest.sentry.io
-host,openaiapi-site.azureedge.net
-host-keyword,openaiapi
-host-keyword,openaicom
-
+host-suffix, chat.com
+host-suffix, chatgpt.com
+host-suffix, livekit.cloud
+host-suffix, oaistatic.com
+host-suffix, oaiusercontent.com
+host-suffix, openai.com
+host-suffix, sora.com
+host, openaiapi-site.azureedge.net
+host, o33249.ingest.sentry.io
+host, o207216.ingest.sentry.io
+host, rum.browser-intake-datadoghq.com
+host, cdn.workos.com
+host, forwarder.workos.com
+host, frontend-apps-multi-region.workos.com
+host, setup.workos.com
+host, images.workoscdn.com
+host, workos.imgix.net
+host, challenges.cloudflare.com
+host, humb.apple.com
+host, js.stripe.com
+host-suffix, ct.sendgrid.net
+host-suffix, intercom.io
+host-suffix, intercomcdn.com
+host-suffix, oaistatsig.com
+host-suffix, openaimerge.com
 # Anthropic / Claude
-host-suffix,anthropic.com
-host-suffix,claude.ai
-host-suffix,claude.com
-host-suffix,claude.site
-host-suffix,clau.de
-host-suffix,claudemcpclient.com
-host-suffix,claudemcpcontent.com
-host-suffix,claudeusercontent.com
-host,anthropic.auth0.com
-host,anthropic.com.cdn.cloudflare.net
-host,anthropic-com.ghost.io
-host,servd-anthropic-website.b-cdn.net
-
+host-suffix, anthropic.com
+host-suffix, claude.ai
+host-suffix, claude.com
+host-suffix, claude.site
+host-suffix, clau.de
+host-suffix, claudemcpclient.com
+host-suffix, claudemcpcontent.com
+host-suffix, claudeusercontent.com
+host, anthropic.auth0.com
+host, anthropic.com.cdn.cloudflare.net
+host, anthropic-com.ghost.io
+host, servd-anthropic-website.b-cdn.net
 # Google AI / Gemini
-host-suffix,generativeai.google
-host-suffix,makersuite.google.com
-host-suffix,deepmind.com
-host-suffix,deepmind.google
-host-suffix,proactivebackend-pa.googleapis.com
-host-suffix,geller-pa.googleapis.com
-host-suffix,generativelanguage.googleapis.com
-host,aistudio.google.com
-host,alkalicore-pa.clients6.google.com
-host,alkalimakersuite-pa.clients6.google.com
-host,antigravity.google
-host,antigravity-unleash.goog
-host,ai.google.dev
-host,bard.google.com
-host,gemini.google.com
-host-keyword,notebooklm.google
-host-keyword,labs.google
-
-# AI 编程 / 代码助手
-host-suffix,cursor-cdn.com
-host-suffix,cursor.com
-host-suffix,cursor.sh
-host-suffix,cursorapi.com
-host-suffix,zed.dev
-host-suffix,githubcopilot.com
-host-suffix,codeium.com
-host-suffix,windsurf.com
-host,copilot-proxy.githubusercontent.com
-host,copilot.microsoft.com
-host,sydney.bing.com
-
-# 推理网关 / 开源与模型托管 / 搜索与多模态
-host-suffix,openrouter.ai
-host-suffix,perplexity.ai
-host-suffix,pplx.ai
-host-suffix,grok.com
-host-suffix,x.ai
-host-suffix,groq.com
-host-suffix,grazie.ai
-host-suffix,mistral.ai
-host-suffix,cohere.com
-host-suffix,together.xyz
-host-suffix,together.ai
-host-suffix,ai21.com
-host-suffix,cerebras.ai
-host-suffix,fireworks.ai
-host-suffix,replicate.com
-host-suffix,huggingface.co
-host-suffix,hf.co
-host-suffix,midjourney.com
-host-suffix,runwayml.com
-host-suffix,suno.com
-host-suffix,poe.com
-host-suffix,byteoversea.com
-host,gateway.ai.cloudflare.com
-host,pplx-res.cloudinary.com
-
-# AI 音频 / 图像 / 角色服务
-host-suffix,elevenlabs.io
-host-suffix,stability.ai
-host-suffix,character.ai
-
-# Meta AI 相关
-host-suffix,meta.ai
-host-suffix,muse.ai
-host-suffix,metaaivm.com
-host,imagine.meta.com
+host-suffix, generativeai.google
+host-suffix, makersuite.google.com
+host-suffix, deepmind.com
+host-suffix, deepmind.google
+host-suffix, proactivebackend-pa.googleapis.com
+host-suffix, geller-pa.googleapis.com
+host-suffix, generativelanguage.googleapis.com
+host-suffix, notebooklm.google.com
+host-suffix, labs.google
+host, aistudio.google.com
+host, alkalicore-pa.clients6.google.com
+host, alkalimakersuite-pa.clients6.google.com
+host, antigravity.google
+host, antigravity-unleash.goog
+host, ai.google.dev
+host, bard.google.com
+host, gemini.google.com
+# AI Coding / Code Assistants
+host-suffix, cursor-cdn.com
+host-suffix, cursor.com
+host-suffix, cursor.sh
+host-suffix, cursorapi.com
+host-suffix, cursorvm.com
+host, accounts.spacexsi.com
+host-suffix, zed.dev
+host-suffix, githubcopilot.com
+host-suffix, codeium.com
+host-suffix, windsurf.com
+host, copilot-proxy.githubusercontent.com
+host, copilot.microsoft.com
+host, sydney.bing.com
+# Model APIs / Hosting / Search / Multimodal
+host-suffix, openrouter.ai
+host-suffix, perplexity.ai
+host-suffix, pplx.ai
+host-suffix, grok.com
+host-suffix, x.ai
+host-suffix, groq.com
+host-suffix, grazie.ai
+host-suffix, mistral.ai
+host-suffix, cohere.com
+host-suffix, together.xyz
+host-suffix, together.ai
+host-suffix, ai21.com
+host-suffix, cerebras.ai
+host-suffix, fireworks.ai
+host-suffix, replicate.com
+host-suffix, huggingface.co
+host-suffix, hf.co
+host-suffix, midjourney.com
+host-suffix, runwayml.com
+host-suffix, suno.com
+host-suffix, poe.com
+host, gateway.ai.cloudflare.com
+host, pplx-res.cloudinary.com
+# AI Audio / Image / Character Services
+host-suffix, elevenlabs.io
+host-suffix, stability.ai
+host-suffix, character.ai
+host-suffix, ideogram.ai
+# Meta AI
+host-suffix, meta.ai
+host-suffix, muse.ai
+host-suffix, metaaivm.com
+host, imagine.meta.com
+# Other Overseas AI Tools
+host-suffix, replit.com
+host-suffix, lovable.dev
+host-suffix, bolt.new
+# Common Third-Party Login
+host, accounts.google.com
+host, oauth2.googleapis.com
+host, login.microsoftonline.com
+host, login.live.com
+host, appleid.apple.com
+host, idmsa.apple.com
+host-suffix, github.com
