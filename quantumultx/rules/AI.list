@@ -6,6 +6,11 @@ host-suffix, oaistatic.com
 host-suffix, oaiusercontent.com
 host-suffix, openai.com
 host-suffix, sora.com
+host-suffix, ct.sendgrid.net
+host-suffix, intercom.io
+host-suffix, intercomcdn.com
+host-suffix, oaistatsig.com
+host-suffix, openaimerge.com
 host, openaiapi-site.azureedge.net
 host, o33249.ingest.sentry.io
 host, o207216.ingest.sentry.io
@@ -19,11 +24,6 @@ host, workos.imgix.net
 host, challenges.cloudflare.com
 host, humb.apple.com
 host, js.stripe.com
-host-suffix, ct.sendgrid.net
-host-suffix, intercom.io
-host-suffix, intercomcdn.com
-host-suffix, oaistatsig.com
-host-suffix, openaimerge.com
 # Anthropic / Claude
 host-suffix, anthropic.com
 host-suffix, claude.ai
