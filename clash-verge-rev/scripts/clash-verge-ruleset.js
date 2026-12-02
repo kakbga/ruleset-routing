@@ -10,14 +10,14 @@ function main(config) {
     geoip: 'https://raw.githubusercontent.com/kakbga/ruleset-routing/main/clash-verge-rev/data/geoip.dat'
   }
   config.dns = {
-    enable: true, ipv6: false, 'cache-algorithm': 'arc',
+    enable: true, ipv6: true, 'cache-algorithm': 'arc',
     'enhanced-mode': 'fake-ip', 'fake-ip-range': '198.18.0.1/16',
     'fake-ip-filter': ['localhost', '+.lan', '+.local', '+.localdomain', '+.home.arpa', '+.localhost.ptlogin2.qq.com', '+.msftconnecttest.com', '+.msftncsi.com'],
     'default-nameserver': ['223.5.5.5', '223.6.6.6'],
     'nameserver': ['https://doh.pub/dns-query', 'https://dns.alidns.com/dns-query'],
     'proxy-server-nameserver': ['https://doh.pub/dns-query', 'https://dns.alidns.com/dns-query'],
     'nameserver-policy': {
-      'geosite:CN': ['https://doh.pub/dns-query', 'https://dns.alidns.com/dns-query'],
+      'geosite:cn': ['https://doh.pub/dns-query', 'https://dns.alidns.com/dns-query'],
       'geosite:private': ['https://doh.pub/dns-query', 'https://dns.alidns.com/dns-query'],
       'geosite:category-ads-all': ['rcode://success']
     }
@@ -92,11 +92,11 @@ function main(config) {
     }
   }
   config.rules = [
-    'GEOSITE,ADOBE-BLOCK,REJECT',
+    'GEOSITE,adobe-block,REJECT',
     'GEOIP,private,DIRECT,no-resolve',
     'RULE-SET,applications,DIRECT',
     'GEOSITE,private,DIRECT',
-    'GEOSITE,category-ads-all,REJECT',
+    //'GEOSITE,category-ads-all,REJECT',
     'GEOSITE,AI,🤖 智能助理',
     'GEOSITE,SteamCN,DIRECT',
     'GEOSITE,apple-cn,DIRECT',
