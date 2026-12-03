@@ -11,6 +11,7 @@ function main(config) {
     'nameserver-policy': {
       'rule-set:direct': ['https://doh.pub/dns-query', 'https://dns.alidns.com/dns-query'],
       'rule-set:private': ['https://doh.pub/dns-query', 'https://dns.alidns.com/dns-query']
+      //'rule-set:reject': ['rcode://success'],
     }
   }
   const allProxies = (config.proxies || []).map(p => p.name)
