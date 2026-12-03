@@ -10,7 +10,7 @@ function main(config) {
     'proxy-server-nameserver': ['https://doh.pub/dns-query', 'https://dns.alidns.com/dns-query'],
     'nameserver-policy': {
       'rule-set:direct': ['https://doh.pub/dns-query', 'https://dns.alidns.com/dns-query'],
-      'rule-set:private': ['https://doh.pub/dns-query', 'https://dns.alidns.com/dns-query']
+      'rule-set:private': ['https://doh.pub/dns-query', 'https://dns.alidns.com/dns-query'],
       //'rule-set:reject': ['rcode://success'],
     }
   }
@@ -127,6 +127,7 @@ function main(config) {
     tiktok: mrs('tiktok', 'domain'),
     SteamCN: mrs('SteamCN', 'domain'),
     'apple-cn': mrs('apple-cn', 'domain'),
+    icloud: mrs('icloud', 'domain'),
     direct: mrs('direct', 'domain'),
     cncidr: mrs('cncidr', 'ipcidr'),
     proxy: mrs('proxy', 'domain'),
@@ -143,6 +144,7 @@ function main(config) {
     'RULE-SET,tiktok,🌐 PROXY',
     'RULE-SET,SteamCN,DIRECT',
     'RULE-SET,apple-cn,DIRECT',
+    'RULE-SET,icloud,DIRECT',
     'RULE-SET,direct,DIRECT',
     'RULE-SET,cncidr,DIRECT,no-resolve',
     'RULE-SET,proxy,🌐 PROXY',
