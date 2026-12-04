@@ -127,7 +127,7 @@ function main(config) {
     tiktok: mrs('tiktok', 'domain'),
     gtld: mrs('gtld', 'domain'),
     steamcn: mrs('steamcn', 'domain'),
-    'applecn': mrs('applecn', 'domain'),
+    applecn: mrs('applecn', 'domain'),
     icloud: mrs('icloud', 'domain'),
     direct: mrs('direct', 'domain'),
     cncidr: mrs('cncidr', 'ipcidr'),
