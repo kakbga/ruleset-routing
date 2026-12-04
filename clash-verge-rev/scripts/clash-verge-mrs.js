@@ -74,14 +74,21 @@ function main(config) {
     proxies: region(pick(usPattern))
   }
   config['proxy-groups'] = [proxyGroup, autoGroup, fallbackGroup, assistantGroup, hkGroup, twGroup, jpGroup, sgGroup, usGroup]
-  // MRS 规则集基地址
-  const MRS_BASE = 'https://raw.githubusercontent.com/kakbga/ruleset-routing/main/clash-verge-rev/mrs/'
+  // MRS 规则集基地址：clash-rules 每天自动构建并同步到 main 的 mrs/
+  const MRS_BASE = 'https://raw.githubusercontent.com/kakbga/clash-rules/main/mrs/'
+  // 尚未迁移到 clash-rules 的规则集仍托管在 ruleset-routing
+  const RULESET_ROUTING_BASE = 'https://raw.githubusercontent.com/kakbga/ruleset-routing/main/clash-verge-rev/mrs/'
+  const MRS_BASE_OVERRIDES = {
+    adobe: RULESET_ROUTING_BASE,
+    gtld: RULESET_ROUTING_BASE,
+    telegram: RULESET_ROUTING_BASE,
+  }
   // 生成 MRS 规则集（behavior: domain / ipcidr）
   const mrs = (name, behavior) => ({
     type: 'http',
     behavior,
     format: 'mrs',
-    url: MRS_BASE + name + '.mrs',
+    url: (MRS_BASE_OVERRIDES[name] || MRS_BASE) + name + '.mrs',
     path: './ruleset/' + name + '.mrs',
     interval: 86400
   })
