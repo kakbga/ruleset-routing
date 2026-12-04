@@ -141,15 +141,15 @@ function main(config) {
     'RULE-SET,adobe,REJECT',
     //'RULE-SET,reject,REJECT',
     'RULE-SET,ai,🤖 智能助理',
-    'RULE-SET,tld-not-cn,🌐 PROXY',
-    'RULE-SET,telegram,🌐 PROXY',
-    'RULE-SET,tiktok,🌐 PROXY',
     'RULE-SET,steamcn,DIRECT',
     'RULE-SET,applecn,DIRECT',
     'RULE-SET,icloud,DIRECT',
     'RULE-SET,direct,DIRECT',
-    'RULE-SET,cncidr,DIRECT,no-resolve',
+    'RULE-SET,telegram,🌐 PROXY',
+    'RULE-SET,tiktok,🌐 PROXY',
     'RULE-SET,proxy,🌐 PROXY',
+    'RULE-SET,cncidr,DIRECT,no-resolve',
+    'RULE-SET,tld-not-cn,🌐 PROXY',
     'MATCH,🌐 PROXY'
   ]
   return config
