@@ -75,7 +75,7 @@ function main(config) {
   }
   config['proxy-groups'] = [proxyGroup, autoGroup, fallbackGroup, assistantGroup, hkGroup, twGroup, jpGroup, sgGroup, usGroup]
   // MRS 规则集基地址
-  const MRS_BASE = 'https://raw.githubusercontent.com/kakbga/ruleset-routing/main/clash-verge-rev/mrs/'
+  const MRS_BASE = 'https://raw.githubusercontent.com/kakbga/clash-rules/main/mrs/'
   // 生成 MRS 规则集（behavior: domain / ipcidr）
   const mrs = (name, behavior) => ({
     type: 'http',
@@ -125,7 +125,7 @@ function main(config) {
     ai: mrs('ai', 'domain'),
     telegram: mrs('telegram', 'domain'),
     tiktok: mrs('tiktok', 'domain'),
-    gtld: mrs('gtld', 'domain'),
+    'tld-not-cn': mrs('tld-not-cn', 'domain'),
     steamcn: mrs('steamcn', 'domain'),
     applecn: mrs('applecn', 'domain'),
     icloud: mrs('icloud', 'domain'),
@@ -141,7 +141,7 @@ function main(config) {
     'RULE-SET,adobe,REJECT',
     //'RULE-SET,reject,REJECT',
     'RULE-SET,ai,🤖 智能助理',
-    'RULE-SET,gtld,🌐 PROXY',
+    'RULE-SET,tld-not-cn,🌐 PROXY',
     'RULE-SET,telegram,🌐 PROXY',
     'RULE-SET,tiktok,🌐 PROXY',
     'RULE-SET,steamcn,DIRECT',
