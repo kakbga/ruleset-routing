@@ -26,7 +26,7 @@ jobs:
         run: python scripts/convert.py
       - name: Commit changes
         run: |
-          git add clash-verge-rev/ruleset/ quantumultx/ruleset/
+          git add -A clash-verge-rev/ruleset/ quantumultx/ruleset/
           git diff --cached --quiet && exit 0
           git config user.name "Ruleset Sync Bot"
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
