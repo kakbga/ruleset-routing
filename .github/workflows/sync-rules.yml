@@ -10,9 +10,13 @@ on:
       - '.github/workflows/sync-rules.yml'
 permissions:
   contents: write
+concurrency:
+  group: sync-rules
+  cancel-in-progress: false
 jobs:
   sync:
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -22,7 +26,7 @@ jobs:
         run: python scripts/convert.py
       - name: Commit changes
         run: |
-          git add scripts/.managed-rules.json clash-verge-rev/ruleset/ quantumultx/ruleset/
+          git add clash-verge-rev/ruleset/ quantumultx/ruleset/
           git diff --cached --quiet && exit 0
           git config user.name "Ruleset Sync Bot"
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
