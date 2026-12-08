@@ -18,9 +18,14 @@ FETCH_BACKOFF_SECONDS = 5
 # the checked-out version. This catches truncated responses and HTML error pages.
 MIN_RULE_RATIO = 0.5
 MAX_RULE_RATIO = 3.0
-# Small rule sets legitimately grow and shrink; only guard files with enough
-# rules for a large relative change to indicate a truncated download.
-MIN_CHECKED_RULES = 100
+# Small lists need absolute growth room so a handful of new rules is not
+# rejected by the ratio cap.
+MAX_RULE_GROWTH_SLACK = 50
+QX_RULE_TYPES = {
+    'HOST', 'HOST-SUFFIX', 'HOST-KEYWORD', 'HOST-WILDCARD',
+    'IP-CIDR', 'IP6-CIDR', 'IP-CIDR6', 'IP-ASN', 'USER-AGENT',
+    'URL-REGEX', 'GEOIP',
+}
 
 
 def fetch_url(url):
@@ -70,6 +75,13 @@ def clean(text):
     return out
 
 
+def validate_rules(rules, source):
+    for rule in rules:
+        rule_type, separator, value = rule.partition(',')
+        if not separator or not rule_type.strip() or not value.strip():
+            raise RuntimeError(f'{source}: invalid rule line: {rule[:120]!r}')
+
+
 def count_rules(path):
     """Count rules in an existing generated file, or return None."""
     if not path.is_file():
@@ -89,14 +101,81 @@ def count_rules(path):
 
 def check_rule_count(path, new_count):
     previous = count_rules(path)
-    if not previous or previous < MIN_CHECKED_RULES:
+    if not previous:
         return
     ratio = new_count / previous
-    if not (MIN_RULE_RATIO <= ratio <= MAX_RULE_RATIO):
+    if ratio < MIN_RULE_RATIO:
         raise RuntimeError(
-            f'{path.name}: rule count changed from {previous} to {new_count} '
+            f'{path.name}: rule count dropped from {previous} to {new_count} '
             f'({ratio:.2f}x); refusing to overwrite'
         )
+    upper = max(previous * MAX_RULE_RATIO, previous + MAX_RULE_GROWTH_SLACK)
+    if new_count > upper:
+        raise RuntimeError(
+            f'{path.name}: rule count grew from {previous} to {new_count} '
+            f'({ratio:.2f}x); refusing to overwrite'
+        )
+
+
+def looks_like_generated_yaml(path):
+    try:
+        lines = path.read_text(encoding='utf-8-sig', errors='replace').splitlines()
+    except OSError as error:
+        print(f'Cannot read {path}: {error}', file=sys.stderr)
+        return False
+    first = next((line.strip() for line in lines if line.strip()), '')
+    if first != 'payload:':
+        return False
+    rules = 0
+    for line in lines:
+        stripped = line.strip()
+        if not stripped or stripped.startswith('#'):
+            continue
+        if line.startswith('  - '):
+            rules += 1
+        elif stripped != 'payload:':
+            return False
+    return rules > 0
+
+
+def looks_like_generated_qx(path):
+    try:
+        lines = path.read_text(encoding='utf-8-sig', errors='replace').splitlines()
+    except OSError as error:
+        print(f'Cannot read {path}: {error}', file=sys.stderr)
+        return False
+    rules = 0
+    for line in lines:
+        stripped = line.strip()
+        if not stripped or stripped.startswith('#'):
+            continue
+        if ',' not in stripped:
+            return False
+        rule_type = stripped.split(',', 1)[0].strip().upper()
+        if rule_type not in QX_RULE_TYPES:
+            return False
+        rules += 1
+    return rules > 0
+
+
+def remove_stale_outputs(directory, suffix, expected_names):
+    """Delete generated-looking files that are no longer in the output set."""
+    for path in sorted(directory.iterdir()):
+        if path.name in expected_names:
+            continue
+        if not path.is_file() or path.is_symlink():
+            continue
+        if path.suffix != suffix:
+            continue
+        if suffix == '.yaml':
+            generated = looks_like_generated_yaml(path)
+        else:
+            generated = looks_like_generated_qx(path)
+        if not generated:
+            print(f'Leaving unrecognized file in place: {path}', file=sys.stderr)
+            continue
+        path.unlink()
+        print(f'Removed stale generated file: {path}')
 
 
 def main():
@@ -117,6 +196,8 @@ def main():
         qx = clean(fetch('QuantumultX', name))
         if not clash or not qx:
             raise RuntimeError(f'Empty source for {name}; no files written')
+        validate_rules(clash, f'{name} Clash')
+        validate_rules(qx, f'{name} QuantumultX')
         clash_path = clash_dir / f'{name}.yaml'
         qx_path = qx_dir / f'{name}.list'
         check_rule_count(clash_path, len(clash))
@@ -129,13 +210,22 @@ def main():
         source_rules = clean(fetch_url(LOYALSOLDIER_BASE.format(name=name)))
         if not source_rules:
             raise RuntimeError(f'Empty Loyalsoldier source for {name}; no files written')
+        validate_rules(source_rules, f'{name} Loyalsoldier')
         output = clash_dir / f'{name}.yaml'
         check_rule_count(output, len(source_rules))
         generated[output] = 'payload:\n' + ''.join(f'  - {rule}\n' for rule in source_rules)
         print(f'{name}: Loyalsoldier {len(source_rules)}')
 
+    if not generated:
+        raise RuntimeError('No rules generated; refusing to clean up existing files')
+
     for path, content in generated.items():
         path.write_text(content, encoding='utf-8')
+
+    clash_expected = {f'{name}.yaml' for name in BLACKMATRIX7_NAMES + LOYALSOLDIER_NAMES}
+    qx_expected = {f'{name}.list' for name in BLACKMATRIX7_NAMES}
+    remove_stale_outputs(clash_dir, '.yaml', clash_expected)
+    remove_stale_outputs(qx_dir, '.list', qx_expected)
 
 
 if __name__ == '__main__':
