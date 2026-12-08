@@ -21,7 +21,6 @@ MAX_RULE_RATIO = 3.0
 # Small rule sets legitimately grow and shrink; only guard files with enough
 # rules for a large relative change to indicate a truncated download.
 MIN_CHECKED_RULES = 100
-QX_OPTIONS = {'no-resolve', 'force-remote-dns'}
 
 
 def fetch_url(url):
@@ -52,22 +51,7 @@ def fetch(client, name):
     return fetch_url(BLACKMATRIX7_BASE.format(client=client, name=name))
 
 
-def strip_qx_policy(rule):
-    """Drop the policy field from a Quantumult X rule.
-
-    A trailing option is kept, for example:
-    IP-CIDR,1.2.3.0/24,Apple,no-resolve -> IP-CIDR,1.2.3.0/24,no-resolve
-    """
-    parts = rule.split(',')
-    options = []
-    while len(parts) > 2 and parts[-1].strip().lower() in QX_OPTIONS:
-        options.insert(0, parts.pop())
-    if len(parts) > 2:
-        parts.pop()
-    return ','.join(parts + options)
-
-
-def clean(text, quantumultx=False):
+def clean(text):
     out, seen = [], set()
     for line in text.splitlines():
         rule = line.strip()
@@ -79,8 +63,6 @@ def clean(text, quantumultx=False):
             rule = rule[1:-1]
         if not rule:
             continue
-        if quantumultx:
-            rule = strip_qx_policy(rule)
         key = rule.casefold()
         if key not in seen:
             seen.add(key)
@@ -132,7 +114,7 @@ def main():
     generated = {}
     for name in BLACKMATRIX7_NAMES:
         clash = clean(fetch('Clash', name))
-        qx = clean(fetch('QuantumultX', name), quantumultx=True)
+        qx = clean(fetch('QuantumultX', name))
         if not clash or not qx:
             raise RuntimeError(f'Empty source for {name}; no files written')
         clash_path = clash_dir / f'{name}.yaml'
